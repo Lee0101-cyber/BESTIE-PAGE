@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For My Bestie ✨</title>
+<style>
+:root{
+  --bg:#000000;
+  --sparkle:#FF69B4;
+  --heart-color:#FFD700;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+html,body{height:100%;margin:0;overflow:hidden;}
+body{
+  display:flex;justify-content:center;align-items:center;
+  background: var(--bg);
+  color: var(--sparkle);
+  text-align:center;
+}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.card{
+  position:relative;z-index:1;padding:30px;background:rgba(0,0,0,0.6);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.5);
+}
+h1{font-size:2rem;margin-bottom:10px;}
+p.lead{margin-bottom:18px;font-size:1.1rem;}
+.message{font-size:1.1rem;max-width:640px;margin:0 auto;line-height:1.4;}
+button{padding:10px 16px;font-size:1rem;margin-top:20px;border-radius:10px;border:none;background:var(--sparkle);color:#fff;cursor:pointer;}
+</style>
+</head>
+<body>
+<canvas id="sparkles"></canvas>
+<div class="card">
+  <h1>For my bestie ✨</h1>
+  <p class="lead">A tiny corner of the web to say: thank you for being you.</p>
+  <div class="message" id="message">(Click below to reveal your message!)</div>
+  <button id="showBtn">Reveal Message & Sparkles</button>
+</div>
+
+<script>
+const messageText = `Hey Bestie — thank you for being my safe place and my personal therapist, always willing to hear out my unending stories.
+
+You make the small things feel like a blessing and the hard days easier.
+
+I don't say it enough: I'm so grateful for you. Here's to never-ending chats and love and memories! XOXO 💫`;
+
+const messageEl = document.getElementById('message');
+const button = document.getElementById('showBtn');
+const canvas = document.getElementById('sparkles');
+const ctx = canvas.getContext('2d');
+
+let W,H,particles=[],hearts=[];
+
+function resizeCanvas(){W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight;}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function rand(min,max){return Math.random()*(max-min)+min;}
+
+class Particle{
+  constructor(x,y,dx,dy,size,color,life){this.x=x;this.y=y;this.dx=dx;this.dy=dy;this.size=size;this.color=color;this.life=life;this.age=0;}
+  step(dt){this.age+=dt; this.x+=this.dx*dt; this.y+=this.dy*dt; this.size*=0.98;}
+  draw(ctx){ctx.globalAlpha = Math.max(0,1-this.age/this.life);ctx.beginPath();ctx.fillStyle=this.color;ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();}
+}
+
+class Heart{
+  constructor(x,y,dy,size){this.x=x;this.y=y;this.dy=dy;this.size=size;}
+  step(dt){this.y -= this.dy*dt;}
+  draw(ctx){
+    ctx.save();
+    ctx.font = this.size + 'px serif';
+    ctx.fillStyle = '#FFD700';
+    ctx.fillText('💛', this.x, this.y);
+    ctx.restore();
+  }
+}
+
+function spawnParticles(x,y,count){
+  for(let i=0;i<count;i++){
+    const a=rand(0,Math.PI*2); const s=rand(50,200);
+    const dx=Math.cos(a)*s; const dy=Math.sin(a)*s;
+    const size=rand(2,7); const life=rand(1,2);
+    const colors=['#FF69B4','#FFC0CB','#FF1493','#FF69B4'];
+    particles.push(new Particle(x,y,dx,dy,size,colors[Math.floor(rand(0,colors.length))],life));
+  }
+}
+
+function spawnHearts(count){
+  for(let i=0;i<count;i++){
+    let x = rand(50,W-50);
+    let y = H + rand(10,50);
+    let dy = rand(20,60);
+    let size = rand(20,35);
+    hearts.push(new Heart(x,y,dy,size));
+  }
+}
+
+function loop(){
+  const dt = 0.016;
+  ctx.clearRect(0,0,W,H);
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.step(dt);p.draw(ctx);if(p.age>p.life||p.size<0.5) particles.splice(i,1);}
+  for(let i=hearts.length-1;i>=0;i--){const h=hearts[i]; h.step(dt); h.draw(ctx); if(h.y + h.size < 0) hearts.splice(i,1);}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// spawn small gentle hearts randomly at top
+setInterval(()=>spawnHearts(1),800);
+
+button.addEventListener('click',()=>{
+  messageEl.textContent=messageText;
+  spawnParticles(W/2,H/2,100);
+  spawnHearts(10);
+});
+
+canvas.addEventListener('click',(e)=>{
+  spawnParticles(e.clientX,e.clientY,50);
+  spawnHearts(5);
+});
+
+</script>
+</body>
+</html>
